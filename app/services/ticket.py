@@ -37,7 +37,7 @@ def calc_sla_deadline(priority: int, base: datetime | None = None) -> datetime:
     return (base or datetime.now()) + timedelta(hours=hours)
 
 
-def create_ticket(db: Session, payload: TicketCreate) -> Ticket:
+def create_ticket(db: Session, payload: TicketCreate, created_by: int | None = None) -> Ticket:
     # 用同一个 now 推导创建时间和 SLA 截止时间，避免两者差出微秒
     now = datetime.now()
     ticket = Ticket(
@@ -48,6 +48,7 @@ def create_ticket(db: Session, payload: TicketCreate) -> Ticket:
         created_at=now,
         updated_at=now,
         sla_deadline=calc_sla_deadline(payload.priority, now),
+        created_by=created_by,
     )
     db.add(ticket)
     db.commit()
@@ -55,8 +56,12 @@ def create_ticket(db: Session, payload: TicketCreate) -> Ticket:
     return ticket
 
 
-def list_tickets(db: Session) -> list[Ticket]:
-    stmt = select(Ticket).where(Ticket.is_deleted.is_(False)).order_by(Ticket.id.desc())
+def list_tickets(db: Session, customer_id: int | None = None) -> list[Ticket]:
+    """列出工单。customer_id 不为 None 时只看该用户自己创建的工单。"""
+    stmt = select(Ticket).where(Ticket.is_deleted.is_(False))
+    if customer_id is not None:
+        stmt = stmt.where(Ticket.created_by == customer_id)
+    stmt = stmt.order_by(Ticket.id.desc())
     return list(db.execute(stmt).scalars().all())
 
 

@@ -14,5 +14,9 @@ class Settings(BaseSettings):
     AI_MODEL: str = "gpt-4o-mini"
     AI_TIMEOUT: float = 3.0  # 秒：超过就降级，主流程零阻塞
 
+    # 第 10 步：JWT 认证
+    JWT_SECRET: str = "dev-only-secret-change-me-please-32b"  # ≥32 字节，生产必须通过 .env 覆盖
+    JWT_EXPIRE_MINUTES: int = 60
+
 
 settings = Settings()

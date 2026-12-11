@@ -1,5 +1,6 @@
 ﻿annotated-doc==0.0.7
 annotated-types==0.8.0
+bcrypt==5.1.0
 anyio==4.16.0
 certifi==2026.11.20
 click==8.5.1
@@ -19,10 +20,12 @@ openai==3.62.2
 opentelemetry-api==1.46.1
 packaging==26.4
 pluggy==1.7.0
+passlib==1.9.6
 pydantic==2.14.4
 pydantic-settings==2.16.4
 pydantic_core==2.50.5
 Pygments==2.21.0
+PyJWT==2.15.1
 pytest==9.2.0
 pytest-cov==7.1.0
 python-dotenv==1.2.4

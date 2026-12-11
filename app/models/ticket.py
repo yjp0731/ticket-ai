@@ -1,9 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Integer, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
+from app.models.user import User  # noqa: F401 —— 确保 users 表先于 tickets 注册到 metadata
 
 
 class Ticket(Base):
@@ -22,6 +23,12 @@ class Ticket(Base):
     )
     # SLA 截止时间：创建时按优先级算出来，超时未解决即视为逾期
     sla_deadline: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+    # 第 10 步：创建人（外键关联 users.id）
+    # nullable=True 兼容：旧数据 / 无认证场景（第 10 步前创建的工单）
+    created_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True
+    )
 
     # 第 9 步：AI 分类结果（category 分类 / summary 摘要 / ai_source 来源标记）
     # nullable=True 是为了兼容旧库：新列允许已有行为空
