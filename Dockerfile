@@ -21,8 +21,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # 先装依赖（利用 Docker 层缓存：依赖不变就不重装）
+# PIP_INDEX_URL 默认走清华源（国内网络可直连）；国外网络可在 build 时覆盖：
+#   docker compose build --build-arg PIP_INDEX_URL=https://pypi.org/simple
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --index-url "$PIP_INDEX_URL" -r requirements.txt
 
 # 复制后端代码
 COPY app/ ./app/
