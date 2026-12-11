@@ -1,0 +1,25 @@
+# 镜像里绝不能带密钥和本地数据
+.env
+*.db
+*.db.bak*
+
+# 依赖与缓存由镜像内重新构建，不从本机复制
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 版本控制与 IDE 配置
+.git/
+.idea/
+.vscode/
+
+# 测试与文档不进运行镜像
+tests/
+scripts/
+docs/
+*.md
+check_routes.py

@@ -4,6 +4,7 @@ __pycache__/
 .env
 *.db
 *.db.bak*
+app/static/
 .pytest_cache/
 .coverage
 htmlcov/
