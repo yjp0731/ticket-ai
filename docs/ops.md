@@ -32,6 +32,26 @@ docker compose down              # 停止，保留数据卷
 docker compose down -v           # 停止并清空数据卷（危险：数据全丢）
 ```
 
+### 国内网络部署注意（实测踩坑）
+
+容器内 apt/npm/pip 走自己的网络栈，**不继承宿主机代理**，国内直连官方源会超时：
+
+1. **拉镜像**：Docker Desktop → Settings → Docker Engine，在 JSON 里加镜像加速（注意整段只有一对大括号，与原有 `builder` 等键合并）：
+   ```json
+   {
+     "builder": { "gc": { "defaultKeepStorage": "20GB", "enabled": true } },
+     "registry-mirrors": ["https://docker.1ms.run", "https://docker.xuanyuan.me"]
+   }
+   ```
+   改完点 `Apply & Restart`。镜像站地址会失效，失效时换新的即可。
+
+2. **pip 装依赖**：Dockerfile 已用 `ARG PIP_INDEX_URL` 默认走清华源，无需改动。国外网络可在构建时覆盖：
+   ```powershell
+   docker compose build --build-arg PIP_INDEX_URL=https://pypi.org/simple
+   ```
+
+3. **首次启动前**：确认 `.env` 含 `POSTGRES_PASSWORD`（compose 用 `${VAR:?}` 强制必填，缺失会报 `missing a value`）。项目只有 `.env.example` 模板，复制后填随机密码。
+
 ## 数据库迁移
 
 应用容器启动时会自动执行 `alembic upgrade head`，通常不用手动干预。需要手动时：
