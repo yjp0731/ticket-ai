@@ -1,0 +1,37 @@
+[
+  {"id": 1,  "title": "登录时提示密码错误",       "content": "输入正确密码仍提示错误，已尝试两次", "expected_category": "账号问题"},
+  {"id": 2,  "title": "无法注册新账号",           "content": "注册页面提交后无反应",             "expected_category": "账号问题"},
+  {"id": 3,  "title": "账号被锁定需要解锁",       "content": "多次输错后被锁定，申请解锁",       "expected_category": "账号问题"},
+  {"id": 4,  "title": "忘记密码如何重置",         "content": "需要重置登录密码的流程",           "expected_category": "账号问题"},
+  {"id": 5,  "title": "没有后台权限",             "content": "新同事无法进入管理后台，需要开权限", "expected_category": "账号问题"},
+  {"id": 6,  "title": "账号登录后一直跳转",       "content": "登录成功又跳回登录页",             "expected_category": "账号问题"},
+
+  {"id": 7,  "title": "办公室断网了",             "content": "整层楼无法上网，交换机疑似故障",   "expected_category": "网络故障"},
+  {"id": 8,  "title": "wifi 连不上",              "content": "手机连无线提示密码错误",           "expected_category": "网络故障"},
+  {"id": 9,  "title": "网速很慢",                 "content": "打开网页要十几秒，测速不达标",     "expected_category": "网络故障"},
+  {"id": 10, "title": "DNS 解析失败",             "content": "域名无法解析，IP 直连正常",        "expected_category": "网络故障"},
+  {"id": 11, "title": "网络频繁掉线",             "content": "每分钟断一次，重连后才能用",       "expected_category": "网络故障"},
+  {"id": 12, "title": "无法访问外网",             "content": "内网正常，外网全部超时",           "expected_category": "网络故障"},
+
+  {"id": 13, "title": "打印机卡纸",               "content": "3 楼打印机连续卡纸，无法打印",     "expected_category": "硬件故障"},
+  {"id": 14, "title": "显示器黑屏",               "content": "开机后显示器无信号",               "expected_category": "硬件故障"},
+  {"id": 15, "title": "电脑死机",                 "content": "运行一段时间后频繁死机",           "expected_category": "硬件故障"},
+  {"id": 16, "title": "硬盘异响",                 "content": "硬盘发出咔哒声，读取变慢",         "expected_category": "硬件故障"},
+  {"id": 17, "title": "电源灯不亮",               "content": "主机电源灯不亮，无法开机",         "expected_category": "硬件故障"},
+  {"id": 18, "title": "扫描仪卡纸",               "content": "扫描时纸张卡进机器",               "expected_category": "硬件故障"},
+
+  {"id": 19, "title": "软件安装失败",             "content": "安装到一半报错退出",               "expected_category": "软件故障"},
+  {"id": 20, "title": "系统蓝屏",                 "content": "更新后开机蓝屏重启",               "expected_category": "软件故障"},
+  {"id": 21, "title": "Excel 打开报错",           "content": "打开表格提示文件损坏",             "expected_category": "软件故障"},
+  {"id": 22, "title": "应用闪退",                 "content": "客户端点开就闪退",                 "expected_category": "软件故障"},
+  {"id": 23, "title": "客户端崩溃",               "content": "提交表单时程序崩溃",               "expected_category": "软件故障"},
+  {"id": 24, "title": "软件升级后无法启动",       "content": "升级到新版后启动报错",             "expected_category": "软件故障"},
+
+  {"id": 25, "title": "发票开具咨询",             "content": "需要开本月的服务费发票",           "expected_category": "账单问题"},
+  {"id": 26, "title": "退款申请",                 "content": "重复付款，申请退还多扣金额",       "expected_category": "账单问题"},
+  {"id": 27, "title": "付款失败",                 "content": "支付时一直转圈最后失败",           "expected_category": "账单问题"},
+
+  {"id": 28, "title": "咨询营业时间",             "content": "想知道客服的服务时间",             "expected_category": "其他"},
+  {"id": 29, "title": "建议增加功能",             "content": "希望增加批量导出功能",             "expected_category": "其他"},
+  {"id": 30, "title": "投诉服务态度",             "content": "对上次沟通态度不满意",             "expected_category": "其他"}
+]
