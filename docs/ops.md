@@ -2,16 +2,16 @@
 
 ## 配置
 
-所有配置外置到 `.env`，镜像里不含任何密钥。改完配置需重启生效。
+所有配置外置到 `.env`，镜像里不含任何密钥。改完配置需**重建容器**才生效（`docker compose up -d app`；`restart` 不会刷新已注入的环境变量）。
 
 | 配置项 | 说明 | 生产要求 |
 |---|---|---|
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | 数据库连接 | **必须改掉默认密码** |
 | `JWT_SECRET` | JWT 签名密钥 | **必须换成随机强密钥** |
 | `JWT_EXPIRE_MINUTES` | token 有效期（分钟） | 按需 |
-| `AI_API_KEY` | 大模型 key，留空走规则降级 | 按需 |
-| `AI_BASE_URL` / `AI_MODEL` | OpenAI 兼容接口 | 按需 |
-| `AI_TIMEOUT` | AI 调用超时秒数，超时降级 | 默认 3 |
+| `AI_API_KEY` | 大模型 key，留空走规则降级 | 按需；**当前已接 DeepSeek，只存本机 `.env`** |
+| `AI_BASE_URL` / `AI_MODEL` | OpenAI 兼容接口 | 当前 `https://api.deepseek.com/v1` / `deepseek-chat` |
+| `AI_TIMEOUT` | AI 调用超时秒数，超时降级 | 代码默认 3，本机 `.env=10`；compose 已透传 |
 | `APP_NAME` / `DEBUG` | 应用名 / 调试模式 | 生产 `DEBUG=false` |
 
 生成随机 JWT 密钥：
@@ -20,14 +20,33 @@
 python -c "import secrets;print(secrets.token_urlsafe(32))"
 ```
 
+## AI 大模型接入（2026-12-11 实测）
+
+项目用 OpenAI 兼容的 `chat/completions` 协议，换厂商只改 `.env`，代码不动。当前接的是 **DeepSeek**：
+
+```dotenv
+AI_API_KEY=<你的 DeepSeek key>          # 只放本机 .env，绝不提交
+AI_BASE_URL=https://api.deepseek.com/v1
+AI_MODEL=deepseek-chat
+AI_TIMEOUT=10.0
+```
+
+- `.env` 已被 gitignore 排除；`.env.*` 备份同样排除，`.env.example` 作为模板保留（**模板里不要填真实 key**）。
+- 生效方式：`docker compose up -d app` 重建 app 容器（compose 用 `${AI_*:‑...}` 从 `.env` 插值注入）。
+- **容器内直连 `api.deepseek.com` 实测可达**（无 key 请求 `/v1/models` 返回 401 认证挑战），境内域名**不需要代理**。这与拉 Docker Hub 镜像、pip 装包不同，那两步才需要镜像站 / 国内源。
+- 验证是否走真实 AI：`POST /api/v1/tickets/{id}/classify`（agent/admin）返回 `ai_source: "ai"` 即成功；`"fallback"` 表示已降级。
+- 批量效果评估：`E:\开发\python.exe scripts/eval_ai.py`，30 条样本，实测准确率 100%、兜底率 0%、平均 1.12s。详见 `docs/ai-eval.md`。
+- 降级是设计内的兜底：key 失效、网络不通、超时、返回格式异常都会自动切回关键词规则分类，主流程不报错。
+
 ## 启动与停止
 
 ```powershell
 docker compose up -d --build     # 构建 + 启动（首次或改代码后）
+docker compose up -d app         # 只改 .env / compose 时重建 app，配置才生效
 docker compose ps                # 看服务状态与健康检查
 docker compose logs -f app       # 实时看应用日志
 docker compose logs -f db        # 实时看数据库日志
-docker compose restart app       # 只重启应用
+docker compose restart app       # 只重启应用（不刷新环境变量）
 docker compose down              # 停止，保留数据卷
 docker compose down -v           # 停止并清空数据卷（危险：数据全丢）
 ```
@@ -51,6 +70,8 @@ docker compose down -v           # 停止并清空数据卷（危险：数据全
    ```
 
 3. **首次启动前**：确认 `.env` 含 `POSTGRES_PASSWORD`（compose 用 `${VAR:?}` 强制必填，缺失会报 `missing a value`）。项目只有 `.env.example` 模板，复制后填随机密码。
+
+4. **AI 大模型接口**：`api.deepseek.com` 是境内域名，容器内直连即可，不用配代理、不用镜像站。若换成境外服务（如 `api.openai.com`），才需要给容器配 `HTTP_PROXY` / `HTTPS_PROXY`，且注意宿主机代理端口可能是动态注入的，不能写死。
 
 ## 数据库迁移
 
@@ -104,7 +125,7 @@ A：看 `docker compose logs db` 确认 PostgreSQL 是否健康。app 只在 db 
 A：检查 `JWT_SECRET` 是否变过——变了会导致旧 token 全部失效，重新登录即可。token 默认 60 分钟过期。
 
 **Q：AI 分类一直是 `fallback`（规则兜底）**
-A：正常现象。`AI_API_KEY` 留空、网络不通或调用超时都会自动降级，主流程不受影响。填好 key 并确认 `AI_BASE_URL` 可达即可走真实大模型。
+A：当前部署已接 DeepSeek，正常应返回 `ai_source: "ai"`。按顺序排查：① `.env` 的 `AI_API_KEY` 是否填了，且改完有没有 `docker compose up -d app` 重建（`restart` 不刷新环境变量）；② `docker compose logs app` 里的 WARNING 降级原因（401 / 超时 / 解析失败）；③ 容器内探测 `api.deepseek.com/v1/models` 能否拿到 401，拿到即网络通；④ `AI_TIMEOUT` 是否过短。留空 key 时全部走规则属预期行为。
 
 **Q：前端页面空白 / 404**
 A：确认访问的是 8000 端口（Docker 单端口托管前端），不是 5173（那是本地 Vite 开发端口）。看 `docker compose logs app` 是否有前端产物加载错误。

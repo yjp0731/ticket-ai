@@ -47,6 +47,19 @@ curl http://127.0.0.1:8000/healthz     # {"status":"ok"}
 
 > compose 会等 PostgreSQL 健康检查通过才启动 app；app 启动时执行 `alembic upgrade head` 自动建表，清空数据卷后重新 up 也能重建出完整表结构。
 
+## AI 分类（已接 DeepSeek）
+
+工单创建后由大模型自动分类并生成摘要，失败自动降级为关键词规则，主流程不受影响。当前部署接的是 DeepSeek，配置只在本机 `.env`（**key 绝不提交**）：
+
+| 配置项 | 值 |
+|---|---|
+| `AI_API_KEY` | 你的 DeepSeek key |
+| `AI_BASE_URL` | `https://api.deepseek.com/v1` |
+| `AI_MODEL` | `deepseek-chat` |
+| `AI_TIMEOUT` | `10.0` |
+
+留空 `AI_API_KEY` 即回到规则降级基线。用的是 OpenAI 兼容协议，换厂商只改 `.env`、代码不动；改完需 `docker compose up -d app` 重建容器才生效。30 条样本实测准确率 100%、兜底率 0%，详见 `docs/ai-eval.md`；接入与排障见 `docs/ops.md`。
+
 ## 本地开发（不用 Docker）
 
 需要两个终端：
