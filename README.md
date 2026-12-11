@@ -1,5 +1,7 @@
 # Ticket AI · 智能工单系统
 
+[![CI](https://github.com/yjp0731/ticket-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/yjp0731/ticket-ai/actions/workflows/ci.yml)
+
 > 一个能提交、流转、AI 自动分类、带权限与统计看板的工单系统。FastAPI + Vue3，生产用 PostgreSQL。
 
 ## 一句话介绍
